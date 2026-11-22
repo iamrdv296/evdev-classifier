@@ -149,3 +149,66 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE: &str = r#"
+    [
+        {
+            "info": {
+                "name": "Test Keyboard",
+                "keys": [1, 2, 3],
+                "relative_axes": [],
+                "absolute_axes": [],
+                "properties": [0]
+            },
+            "expected_kind": ["KEYBOARD", "MEDIA_KEYS"]
+        },
+        {
+            "info": {
+                "name": null,
+                "keys": [],
+                "relative_axes": [],
+                "absolute_axes": [],
+                "properties": []
+            },
+            "expected_kind": []
+        }
+    ]
+    "#;
+
+    #[test]
+    fn deserialize_dataset() {
+        let devices: Vec<ClassifiedDevice> = serde_json::from_str(SAMPLE).unwrap();
+
+        assert_eq!(devices.len(), 2);
+        assert_eq!(devices[0].info.name.as_deref(), Some("Test Keyboard"));
+        assert_eq!(devices[0].expected_kind, ["KEYBOARD", "MEDIA_KEYS"]);
+        assert!(devices[1].expected_kind.is_empty());
+    }
+
+    #[test]
+    fn serialize_and_deserialize_dataset() {
+        let devices: Vec<ClassifiedDevice> = serde_json::from_str(SAMPLE).unwrap();
+
+        let json = serde_json::to_string(&devices).unwrap();
+
+        let deserialized: Vec<ClassifiedDevice> = serde_json::from_str(&json).unwrap();
+
+        assert_eq!(devices, deserialized);
+    }
+
+    #[test]
+    fn deserialize_empty_dataset() {
+        let devices: Vec<ClassifiedDevice> = serde_json::from_str("[]").unwrap();
+
+        assert!(devices.is_empty());
+    }
+
+    #[test]
+    fn sort_capabilities() {
+        assert_eq!(sorted(vec![30, 1, 12, 2]), vec![1, 2, 12, 30]);
+    }
+}
