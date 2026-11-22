@@ -91,9 +91,9 @@ fn ask_kind(name: &str) -> Result<Option<Vec<String>>, Box<dyn std::error::Error
     let selected = MultiSelect::new()
         .with_prompt(format!(
             "Device type for \"{name}\" (select all that apply)
-                Space to select/unselect
-                Enter to go to next
-                Esc to go back"
+Space to select/unselect
+Enter to go to next
+Esc to go back"
         ))
         .items(&labels)
         .interact_opt()?;
