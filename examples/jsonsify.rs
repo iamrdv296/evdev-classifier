@@ -82,7 +82,7 @@ fn kind_names(kind: DeviceKind) -> Vec<String> {
 }
 
 /// Ask which classifications apply to a device.
-fn ask_kind(name: &str) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+fn ask_kind(name: &str) -> Result<Option<Vec<String>>, Box<dyn std::error::Error>> {
     let labels: Vec<String> = PROMINENCE
         .iter()
         .map(|&kind| kind_names(kind).join("|"))
@@ -93,28 +93,32 @@ fn ask_kind(name: &str) -> Result<Vec<String>, Box<dyn std::error::Error>> {
             "Device type for \"{name}\" (select all that apply)"
         ))
         .items(&labels)
-        .interact()?;
+        .interact_opt()?;
+
+    let Some(selected) = selected else {
+        return Ok(None);
+    };
 
     let kind = selected
         .into_iter()
         .map(|index| PROMINENCE[index])
         .fold(DeviceKind::empty(), |current, selected| current | selected);
 
-    Ok(kind_names(kind))
+    Ok(Some(kind_names(kind)))
 }
 
 /// Capture a device snapshot and its expected classifications.
 fn classify_device<D: DeviceInfo>(
     device: &D,
-) -> Result<ClassifiedDevice, Box<dyn std::error::Error>> {
+) -> Result<Option<ClassifiedDevice>, Box<dyn std::error::Error>> {
     let info = DeviceSnapshot::from(device);
 
     let expected_kind = ask_kind(info.name.as_deref().unwrap_or("<unnamed>"))?;
 
-    Ok(ClassifiedDevice {
+    Ok(expected_kind.map(|expected_kind| ClassifiedDevice {
         info,
         expected_kind,
-    })
+    }))
 }
 
 /// Save collected device samples as a JSON array.
@@ -137,11 +141,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("Found {} device(s).", discovery.devices.len());
 
-    let classified = discovery
-        .devices
-        .iter()
-        .map(classify_device)
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut classified = Vec::new();
+    let mut index = 0;
+    
+    while index < discovery.devices.len() {
+        match classify_device(&discovery.devices[index])? {
+            Some(device) => {
+                classified.push(device);
+                index += 1;
+            }
+            None => {
+                if index > 0 {
+                    index -= 1;
+                    classified.pop();
+                }
+            }
+        }
+    }
 
     let file = save_devices(&classified, &args.output)?;
 
