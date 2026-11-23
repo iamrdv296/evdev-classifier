@@ -1,3 +1,4 @@
+
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -5,7 +6,9 @@ use std::{
 
 use clap::Parser;
 use dialoguer::MultiSelect;
-use evdev_classifier::{DeviceDiscovery, DeviceInfo, DeviceKind, classifier::PROMINENCE};
+use evdev_classifier::{
+    classifier::PROMINENCE, DeviceDiscovery, DeviceInfo, DeviceKind,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Parser, Debug)]
@@ -24,10 +27,31 @@ struct Args {
     output: PathBuf,
 }
 
+/// Identification information provided by the input subsystem.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeviceId {
+    pub bus_type: u16,
+    pub vendor: u16,
+    pub product: u16,
+    pub version: u16,
+}
+
+impl From<evdev::InputId> for DeviceId {
+    fn from(id: evdev::InputId) -> Self {
+        Self {
+            bus_type: id.bus_type().0,
+            vendor: id.vendor(),
+            product: id.product(),
+            version: id.version(),
+        }
+    }
+}
+
 /// A snapshot of the capabilities supported by an input device.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeviceSnapshot {
     pub name: Option<String>,
+    pub input_id: DeviceId,
     pub keys: Vec<u16>,
     pub relative_axes: Vec<u16>,
     pub absolute_axes: Vec<u16>,
@@ -45,6 +69,7 @@ impl<T: DeviceInfo + ?Sized> From<&T> for DeviceSnapshot {
     fn from(info: &T) -> Self {
         Self {
             name: info.name().map(str::to_owned),
+            input_id: info.input_id().into(),
             keys: sorted(
                 info.supported_keys()
                     .map(|keys| keys.iter().map(|key| key.code()).collect())
@@ -81,19 +106,34 @@ fn kind_names(kind: DeviceKind) -> Vec<String> {
     kind.iter_names().map(|(name, _)| name.to_owned()).collect()
 }
 
+/// Format hardware identification information for display.
+fn format_device_id(id: &DeviceId) -> String {
+    format!(
+        "Bus: {:04X} | VID: {:04X} | PID: {:04X} | Version: {:04X}",
+        id.bus_type, id.vendor, id.product, id.version
+    )
+}
+
 /// Ask which classifications apply to a device.
-fn ask_kind(name: &str) -> Result<Option<Vec<String>>, Box<dyn std::error::Error>> {
+fn ask_kind(
+    info: &DeviceSnapshot,
+) -> Result<Option<Vec<String>>, Box<dyn std::error::Error>> {
     let labels: Vec<String> = PROMINENCE
         .iter()
         .map(|&kind| kind_names(kind).join("|"))
         .collect();
 
+    let name = info.name.as_deref().unwrap_or("<unnamed>");
+    let id = format_device_id(&info.input_id);
+
     let selected = MultiSelect::new()
         .with_prompt(format!(
-            "Device type for \"{name}\" (select all that apply)
-Space to select/unselect
-Enter to go to next
-Esc to go back"
+            "Device: {name}\n\
+             {id}\n\
+             Select all applicable device types\n\
+             Space to select/unselect\n\
+             Enter to continue\n\
+             Esc to go back"
         ))
         .items(&labels)
         .interact_opt()?;
@@ -116,7 +156,7 @@ fn classify_device<D: DeviceInfo>(
 ) -> Result<Option<ClassifiedDevice>, Box<dyn std::error::Error>> {
     let info = DeviceSnapshot::from(device);
 
-    let expected_kind = ask_kind(info.name.as_deref().unwrap_or("<unnamed>"))?;
+    let expected_kind = ask_kind(&info)?;
 
     Ok(expected_kind.map(|expected_kind| ClassifiedDevice {
         info,
@@ -146,7 +186,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let mut classified = Vec::new();
     let mut index = 0;
-    
+
     while index < discovery.devices.len() {
         match classify_device(&discovery.devices[index])? {
             Some(device) => {
@@ -178,6 +218,12 @@ mod tests {
         {
             "info": {
                 "name": "Test Keyboard",
+                "input_id": {
+                    "bus_type": 3,
+                    "vendor": 1118,
+                    "product": 1,
+                    "version": 1
+                },
                 "keys": [1, 2, 3],
                 "relative_axes": [],
                 "absolute_axes": [],
@@ -188,6 +234,12 @@ mod tests {
         {
             "info": {
                 "name": null,
+                "input_id": {
+                    "bus_type": 0,
+                    "vendor": 0,
+                    "product": 0,
+                    "version": 0
+                },
                 "keys": [],
                 "relative_axes": [],
                 "absolute_axes": [],
@@ -205,6 +257,8 @@ mod tests {
         assert_eq!(devices.len(), 2);
         assert_eq!(devices[0].info.name.as_deref(), Some("Test Keyboard"));
         assert_eq!(devices[0].expected_kind, ["KEYBOARD", "MEDIA_KEYS"]);
+        assert_eq!(devices[0].info.input_id.vendor, 1118);
+        assert_eq!(devices[0].info.input_id.product, 1);
         assert!(devices[1].expected_kind.is_empty());
     }
 
@@ -230,4 +284,21 @@ mod tests {
     fn sort_capabilities() {
         assert_eq!(sorted(vec![30, 1, 12, 2]), vec![1, 2, 12, 30]);
     }
+
+    #[test]
+    fn format_input_id() {
+        let id = DeviceId {
+            bus_type: 0x03,
+            vendor: 0x046D,
+            product: 0xC52B,
+            version: 0x0111,
+        };
+
+        assert_eq!(
+            format_device_id(&id),
+            "Bus: 0003 | VID: 046D | PID: C52B | Version: 0111"
+        );
+    }
 }
+
+// IMPROVE THE MENU LATER
