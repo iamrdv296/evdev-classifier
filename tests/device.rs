@@ -1,5 +1,5 @@
 use evdev::{
-    AbsoluteAxisCode as Abs, AttributeSet, KeyCode as Key, PropType, RelativeAxisCode as Rel,
+    AbsoluteAxisCode as Abs, AttributeSet, BusType, InputId, KeyCode as Key, PropType, RelativeAxisCode as Rel,
 };
 
 use evdev_classifier::{DeviceInfo, DeviceKind, classify_all_devices, classify_device, first};
@@ -11,6 +11,7 @@ struct Mock {
     rel: Option<AttributeSet<Rel>>,
     abs: Option<AttributeSet<Abs>>,
     props: AttributeSet<PropType>,
+    input_id: InputId,
 }
 
 impl Mock {
@@ -20,6 +21,7 @@ impl Mock {
             rel: None,
             abs: None,
             props: AttributeSet::new(),
+            input_id: InputId::new(BusType::BUS_USB, 0, 0, 0) // BUS USB is just an example, since there's no default value for testing.
         }
     }
 
@@ -74,6 +76,10 @@ impl DeviceInfo for Mock {
 
     fn properties(&self) -> &evdev::AttributeSetRef<PropType> {
         &self.props
+    }
+
+    fn input_id(&self) -> InputId {
+        self.input_id.clone()
     }
 }
 
