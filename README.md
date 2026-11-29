@@ -138,6 +138,18 @@ sudo usermod -aG input "$USER"
 
 Log out and back in after changing group membership.
 
+## Examples
+
+### Generating Test Fixtures
+
+You can run the fixture generator example (jsonsify) to interactively inspect system input devices and generate test fixture JSON files in `tests/fixtures/`:
+
+```sh
+cargo run --example generate_fixtures
+```
+
+For each device discovered in `/dev/input`, the program displays its name, path, and auto-classified kind, then prompts you to choose one or more device kinds (or press Enter to accept the auto-classified ones).
+
 ## Classification heuristics
 
 The classifications are capability-based heuristics, not guarantees. In broad terms:

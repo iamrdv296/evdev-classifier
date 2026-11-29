@@ -68,6 +68,33 @@ impl Mock {
         }
         self
     }
+
+    pub fn from_fixture(fixture: evdev_classifier::FixtureInfo) -> Self {
+        let keys = fixture.keys.into_iter().map(KeyCode).collect();
+
+        let rel = fixture
+            .relative_axes
+            .into_iter()
+            .map(RelativeAxisCode)
+            .collect();
+
+        let abs = fixture
+            .absolute_axes
+            .into_iter()
+            .map(AbsoluteAxisCode)
+            .collect();
+
+        let props = fixture.properties.into_iter().map(PropType).collect();
+
+        let input_id = InputId::new(
+            BusType(fixture.input_id.bus_type),
+            fixture.input_id.vendor,
+            fixture.input_id.product,
+            fixture.input_id.version,
+        );
+
+        Self::from(Some(keys), Some(rel), Some(abs), props, input_id)
+    }
 }
 
 impl DeviceInfo for Mock {
