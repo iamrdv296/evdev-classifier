@@ -140,9 +140,15 @@ Log out and back in after changing group membership.
 
 ## Examples
 
-### Generating Test Fixtures
+### Inspecting a Device (`device_info`)
 
-You can run the fixture generator example (jsonsify) to interactively inspect system input devices and generate test fixture JSON files in `tests/fixtures/`:
+You can run the `device_info` example to inspect any input device path, showing its classification, supported keys, axes, and properties in detail:
+
+```sh
+cargo run --example device_info -- /dev/input/event0
+```
+
+### Generating Test Fixtures (`jsonsify`)
 
 ```sh
 cargo run --example jsonsify
