@@ -11,6 +11,7 @@ pub struct Mock {
     input_id: InputId,
 }
 
+#[allow(dead_code)]
 impl Mock {
     pub fn new() -> Self {
         Self {

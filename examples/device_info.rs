@@ -89,7 +89,7 @@ fn print_classification(device: &Device) {
     let matched: Vec<_> = PROMINENCE
         .iter()
         .filter(|&&k| kind.contains(k))
-        .filter_map(|&k| Some(kind_to_str(k)))
+        .map(|&k| kind_to_str(k))
         .collect();
 
     println!("Detected      : {}", matched.join(" | "));
