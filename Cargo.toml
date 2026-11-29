@@ -1,6 +1,6 @@
 [package]
 name = "evdev-classifier"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Classify Linux evdev input devices (keyboard, mouse, touchpad, gamepad, ...) from their capabilities"
@@ -15,8 +15,3 @@ bitflags = "2.13.2"
 evdev = "0.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-
-[lints.cargo]
-unused_dependencies = "allow"
-
-[dev-dependencies]
