@@ -17,7 +17,7 @@ Steps to reproduce the behavior.
 A clear and concise description of what you expected to happen.
 
 **Screenshots / Code**
-If applicable, add screenshots or pieces of code to help explain the problem.
+If applicable, add screenshots or pieces of code to help explain your problem.
 
 **Environment**
 - evdev-classifier version:
