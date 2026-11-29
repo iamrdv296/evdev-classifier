@@ -18,7 +18,7 @@ The kernel's evdev interface reports raw capabilities (supported keys, axes, and
 
 ```toml
 [dependencies]
-evdev-classifier = "0.2"
+evdev-classifier = "0.3"
 ```
 
 Requires Rust 1.85 or newer.
@@ -150,11 +150,23 @@ cargo run --example device_info -- /dev/input/event0
 
 ### Generating Test Fixtures (`jsonsify`)
 
+Collect JSON snapshots from the input devices available on your machine:
+
 ```sh
 cargo run --example jsonsify
 ```
 
-For each device discovered in `/dev/input`, the program displays its name, path, and auto-classified kind, then prompts you to choose one or more device kinds (or press Enter to accept the auto-classified ones).
+By default, snapshots are written to `tests/fixtures`, the directory read by the fixture regression test. Choose another directory with:
+
+```sh
+cargo run --example jsonsify -- --output-dir ./device-snapshots
+```
+
+For each discovered device, the program displays its name, physical path, and automatic classification, then lets you confirm or change the expected kinds. Press Enter to accept the automatic result, enter one or more numbers to select kinds manually, or enter `0` to skip the device.
+
+Automatic classification is a suggestion, not independent ground truth. Review the selected kinds before committing a snapshot. Fixtures should represent devices and expected classifications that have been manually checked.
+
+The fixture test treats expected kinds as a minimum set: every expected kind must still be detected, while additional classifications are allowed. Unknown kind names and empty expected-kind lists are reported as invalid fixture data. Real-device snapshots are optional, so CI does not require contributors to own particular hardware.
 
 ## Classification heuristics
 
