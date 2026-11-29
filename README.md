@@ -199,7 +199,7 @@ Classification works with any type implementing `DeviceInfo`, so tests do not ne
 
 ```sh
 cargo fmt --check
-cargo clippy --all-targets
+cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
