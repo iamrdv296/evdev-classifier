@@ -22,6 +22,20 @@ impl Mock {
         }
     }
 
+    pub fn from(keys: Option<AttributeSet<KeyCode>>,
+    rel: Option<AttributeSet<RelativeAxisCode>>,
+    abs: Option<AttributeSet<AbsoluteAxisCode>>,
+    props: AttributeSet<PropType>,
+    input_id: InputId) -> Self {
+        Self {
+            keys, 
+            rel,
+            abs, 
+            props,
+            input_id
+        }
+    }
+
     pub fn keys(mut self, keys: &[KeyCode]) -> Self {
         let set = self.keys.get_or_insert_with(AttributeSet::new);
         for &key in keys {
