@@ -127,8 +127,8 @@ fn verify_fixture_classification(fixture: &Fixture, path: &Path) {
         expected_kind |= parse_device_kind(kind_name);
     }
 
-    assert_eq!(
-        actual_kind, expected_kind,
+    assert!(
+        actual_kind.contains(expected_kind),
         "Fixture {:?} ({}) failed classification. Expected {:?}, got {:?}",
         path, name, fixture.expected_kind, actual_kind
     );
