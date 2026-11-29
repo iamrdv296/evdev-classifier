@@ -193,7 +193,7 @@ If a device is misclassified, please open an issue with relevant output from `ev
 
 ## Testing without hardware
 
-Classification works with any type implementing `DeviceInfo`, so tests do not need access to real input devices. The crate's test suite uses mock capability sets to cover individual flags, overlapping flags, and priority selection.
+Classification works with any type implementing `DeviceInfo`, so tests do not need access to real input devices. The test suite uses mock capability sets to cover individual classifications, overlapping flags, priority selection, and JSON fixture reconstruction. Hardware snapshots are optional; CI remains runnable on machines without input devices.
 
 ## Development
 
