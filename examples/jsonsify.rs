@@ -1,11 +1,13 @@
-
 use evdev_classifier::{
     classify_device, kind_to_str, DeviceDiscovery, DeviceKind, Fixture, FixtureInfo,
     FixtureInputId,
 };
+use std::env;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+
+const DEFAULT_OUTPUT_DIR: &str = "tests/fixtures";
 
 const ALL_DEVICE_KINDS: &[DeviceKind] = &[
     DeviceKind::KEYBOARD,
@@ -23,8 +25,9 @@ const ALL_DEVICE_KINDS: &[DeviceKind] = &[
 ];
 
 fn main() -> io::Result<()> {
-    let output_dir = Path::new(".");
-    
+    let output_dir = parse_output_dir()?;
+    fs::create_dir_all(&output_dir)?;
+
     println!("Discovering input devices on system...");
     let discovery = DeviceDiscovery::from_path(None)?;
 
@@ -41,7 +44,8 @@ fn main() -> io::Result<()> {
         return Ok(());
     }
 
-    println!("Found {} devices:", discovery.devices.len());
+    println!("Found {} device(s).", discovery.devices.len());
+    println!("Output directory: {}", output_dir.display());
 
     let mut generated = 0;
 
@@ -57,26 +61,23 @@ fn main() -> io::Result<()> {
 
         let input_id = dev.input_id();
 
-        // Collect device capabilities
-        let keys: Vec<u16> = dev
+        let keys = dev
             .supported_keys()
-            .map(|s| s.iter().map(|k| k.0).collect())
+            .map(|set| set.iter().map(|key| key.0).collect())
             .unwrap_or_default();
 
-        let relative_axes: Vec<u16> = dev
+        let relative_axes = dev
             .supported_relative_axes()
-            .map(|s| s.iter().map(|r| r.0).collect())
+            .map(|set| set.iter().map(|axis| axis.0).collect())
             .unwrap_or_default();
 
-        let absolute_axes: Vec<u16> = dev
+        let absolute_axes = dev
             .supported_absolute_axes()
-            .map(|s| s.iter().map(|a| a.0).collect())
+            .map(|set| set.iter().map(|axis| axis.0).collect())
             .unwrap_or_default();
 
-        let properties: Vec<u16> =
-            dev.properties().iter().map(|p| p.0).collect();
+        let properties = dev.properties().iter().map(|property| property.0).collect();
 
-        // Ask the user for the expected device kinds
         let selected_kinds = match select_device_kinds(auto_kind)? {
             Some(kinds) => kinds,
             None => {
@@ -102,25 +103,57 @@ fn main() -> io::Result<()> {
             expected_kind: selected_kinds,
         };
 
-        // Generate a unique filename
-        let file_path = unique_output_path(output_dir, name, i + 1);
+        let file_path = unique_output_path(&output_dir, name, i + 1);
+        let json_content =
+            serde_json::to_string_pretty(&fixture).map_err(io::Error::other)?;
 
-        // Serialize fixture
-        let json_content = serde_json::to_string_pretty(&fixture)
-            .map_err(|e| io::Error::new(io::ErrorKind::Other, e))?;
-
-        // Save fixture
         fs::write(&file_path, json_content)?;
-
-        println!("Saved fixture to {:?}", file_path);
+        println!("Saved fixture to {}", file_path.display());
 
         generated += 1;
     }
 
     println!("\n----------------------------------------");
-    println!("Done! Generated {} fixture(s) in the current directory.", generated);
+    println!(
+        "Done! Generated {generated} fixture(s) in {}.",
+        output_dir.display()
+    );
 
     Ok(())
+}
+
+fn parse_output_dir() -> io::Result<PathBuf> {
+    let mut args = env::args_os().skip(1);
+    let mut output_dir = PathBuf::from(DEFAULT_OUTPUT_DIR);
+
+    while let Some(arg) = args.next() {
+        if arg == "--help" || arg == "-h" {
+            println!(
+                "Usage: cargo run --example jsonsify -- [--output-dir <directory>]\n\n\
+                 Options:\n\
+                 --output-dir <directory>  Directory where JSON snapshots are written\n\
+                 -h, --help                Print this help"
+            );
+            std::process::exit(0);
+        }
+
+        if arg == "--output-dir" {
+            let Some(path) = args.next() else {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "missing directory after --output-dir",
+                ));
+            };
+            output_dir = PathBuf::from(path);
+        } else {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("unknown argument: {}", arg.to_string_lossy()),
+            ));
+        }
+    }
+
+    Ok(output_dir)
 }
 
 fn select_device_kinds(
@@ -135,19 +168,12 @@ fn select_device_kinds(
         }
 
         println!("  0. Skip this device");
-
         println!(
             "\nPress Enter to use automatic classification: {:?}",
             auto_kind
         );
-
-        println!(
-            "You can enter multiple space-separated numbers (e.g. '1 4')."
-        );
-
-        println!(
-            "\nWarning: automatic classification is not independent ground truth."
-        );
+        println!("You can enter multiple space-separated numbers (e.g. '1 4').");
+        println!("\nWarning: automatic classification is not independent ground truth.");
         println!("Review automatically selected kinds before using fixtures as regression tests.");
 
         print!("Enter choice [default: auto]: ");
@@ -155,10 +181,8 @@ fn select_device_kinds(
 
         let mut input = String::new();
         io::stdin().read_line(&mut input)?;
-
         let input = input.trim();
 
-        // Empty input: use automatic classification
         if input.is_empty() {
             let kinds: Vec<String> = ALL_DEVICE_KINDS
                 .iter()
@@ -174,16 +198,14 @@ fn select_device_kinds(
                 continue;
             }
 
-            println!("Using automatic classification: {:?}", kinds);
+            println!("Using automatic classification: {kinds:?}");
             return Ok(Some(kinds));
         }
 
-        // Skip device
         if input == "0" {
             return Ok(None);
         }
 
-        // Parse and validate every selection
         let mut indices = Vec::new();
         let mut valid = true;
 
@@ -201,15 +223,14 @@ fn select_device_kinds(
                 }
                 Ok(idx) => {
                     println!(
-                        "Invalid option '{}'. Choose between 1 and {}.",
-                        idx,
+                        "Invalid option '{idx}'. Choose between 1 and {}.",
                         ALL_DEVICE_KINDS.len()
                     );
                     valid = false;
                     break;
                 }
                 Err(_) => {
-                    println!("Invalid input '{}'. Expected a number.", part);
+                    println!("Invalid input '{part}'. Expected a number.");
                     valid = false;
                     break;
                 }
@@ -239,54 +260,49 @@ fn unique_output_path(
     name: &str,
     device_index: usize,
 ) -> PathBuf {
-    // Sanitize device name
     let safe_name: String = name
         .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() {
-                c.to_ascii_lowercase()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() {
+                character.to_ascii_lowercase()
             } else {
                 '_'
             }
         })
         .collect();
 
-    // Collapse consecutive underscores
     let mut cleaned_name = String::new();
     let mut last_underscore = false;
 
-    for c in safe_name.chars() {
-        if c == '_' {
+    for character in safe_name.chars() {
+        if character == '_' {
             if !last_underscore {
-                cleaned_name.push(c);
+                cleaned_name.push(character);
             }
             last_underscore = true;
         } else {
-            cleaned_name.push(c);
+            cleaned_name.push(character);
             last_underscore = false;
         }
     }
 
     let cleaned_name = cleaned_name.trim_matches('_');
-
     let base_name = if cleaned_name.is_empty() {
-        format!("device_{}", device_index)
+        format!("device_{device_index}")
     } else {
-        format!("{}_{}", device_index, cleaned_name)
+        format!("{device_index}_{cleaned_name}")
     };
 
-    // Find an unused filename
     let mut suffix = 1;
 
     loop {
         let filename = if suffix == 1 {
-            format!("{}.json", base_name)
+            format!("{base_name}.json")
         } else {
-            format!("{}_{}.json", base_name, suffix)
+            format!("{base_name}_{suffix}.json")
         };
 
         let path = output_dir.join(filename);
-
         if !path.exists() {
             return path;
         }
