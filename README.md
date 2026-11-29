@@ -145,7 +145,7 @@ Log out and back in after changing group membership.
 You can run the fixture generator example (jsonsify) to interactively inspect system input devices and generate test fixture JSON files in `tests/fixtures/`:
 
 ```sh
-cargo run --example generate_fixtures
+cargo run --example jsonsify
 ```
 
 For each device discovered in `/dev/input`, the program displays its name, path, and auto-classified kind, then prompts you to choose one or more device kinds (or press Enter to accept the auto-classified ones).
