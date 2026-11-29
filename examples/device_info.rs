@@ -1,12 +1,6 @@
-
 use evdev::{Device, EventType};
 use evdev_classifier::{classifier::PROMINENCE, classify_device, kind_to_str};
-use std::{
-    collections::HashMap,
-    env,
-    error::Error,
-    path::Path,
-};
+use std::{collections::HashMap, env, error::Error, path::Path};
 
 fn main() {
     if let Err(e) = run() {
@@ -56,10 +50,19 @@ fn print_identity(device: &Device, path: &Path) {
     println!("Device Identification");
     println!("========================================");
 
-    println!("Name          : {}", device.name().unwrap_or("Unknown Device"));
+    println!(
+        "Name          : {}",
+        device.name().unwrap_or("Unknown Device")
+    );
     println!("Path          : {}", path.display());
-    println!("Physical Path : {}", device.physical_path().unwrap_or("Unknown physical path"));
-    println!("Unique Name   : {}", device.unique_name().unwrap_or("Unknown unique name"));
+    println!(
+        "Physical Path : {}",
+        device.physical_path().unwrap_or("Unknown physical path")
+    );
+    println!(
+        "Unique Name   : {}",
+        device.unique_name().unwrap_or("Unknown unique name")
+    );
 
     println!(
         "Input ID      : Bus=0x{:04x}, Vendor=0x{:04x}, Product=0x{:04x}, Version=0x{:04x}",
@@ -98,10 +101,7 @@ fn print_capability_summary(device: &Device) {
     println!("Capability Summary");
     println!("----------------------------------------");
 
-    println!(
-        "Properties        : {}",
-        device.properties().iter().count()
-    );
+    println!("Properties        : {}", device.properties().iter().count());
 
     println!(
         "Keys & Buttons    : {}",
@@ -110,12 +110,16 @@ fn print_capability_summary(device: &Device) {
 
     println!(
         "Absolute Axes     : {}",
-        device.supported_absolute_axes().map_or(0, |s| s.iter().count())
+        device
+            .supported_absolute_axes()
+            .map_or(0, |s| s.iter().count())
     );
 
     println!(
         "Relative Axes     : {}",
-        device.supported_relative_axes().map_or(0, |s| s.iter().count())
+        device
+            .supported_relative_axes()
+            .map_or(0, |s| s.iter().count())
     );
 
     println!(
@@ -129,11 +133,7 @@ fn print_capability_summary(device: &Device) {
     );
 }
 
-fn print_codes<T>(
-    title: &str,
-    codes: Vec<T>,
-    raw_code: impl Fn(&T) -> u16,
-)
+fn print_codes<T>(title: &str, codes: Vec<T>, raw_code: impl Fn(&T) -> u16)
 where
     T: std::fmt::Debug,
 {
@@ -160,11 +160,9 @@ fn print_events(device: &Device) {
 }
 
 fn print_properties(device: &Device) {
-    print_codes(
-        "Properties",
-        device.properties().iter().collect(),
-        |prop| prop.0,
-    );
+    print_codes("Properties", device.properties().iter().collect(), |prop| {
+        prop.0
+    });
 }
 
 fn print_keys(device: &Device) {
@@ -207,11 +205,7 @@ fn print_absolute_axes(device: &Device) {
 
     for axis in axes {
         if let Some(info) = abs_info_map.get(&axis) {
-            println!(
-                "  - {:?} (code: {})",
-                axis,
-                axis.0
-            );
+            println!("  - {:?} (code: {})", axis, axis.0);
 
             println!("      Value      : {}", info.value());
             println!("      Minimum    : {}", info.minimum());

@@ -1,6 +1,5 @@
 use evdev_classifier::{
-    classify_device, kind_to_str, DeviceDiscovery, DeviceKind, Fixture, FixtureInfo,
-    FixtureInputId,
+    DeviceDiscovery, DeviceKind, Fixture, FixtureInfo, FixtureInputId, classify_device, kind_to_str,
 };
 use std::env;
 use std::fs;
@@ -104,8 +103,7 @@ fn main() -> io::Result<()> {
         };
 
         let file_path = unique_output_path(&output_dir, name, i + 1);
-        let json_content =
-            serde_json::to_string_pretty(&fixture).map_err(io::Error::other)?;
+        let json_content = serde_json::to_string_pretty(&fixture).map_err(io::Error::other)?;
 
         fs::write(&file_path, json_content)?;
         println!("Saved fixture to {}", file_path.display());
@@ -156,9 +154,7 @@ fn parse_output_dir() -> io::Result<PathBuf> {
     Ok(output_dir)
 }
 
-fn select_device_kinds(
-    auto_kind: DeviceKind,
-) -> io::Result<Option<Vec<String>>> {
+fn select_device_kinds(auto_kind: DeviceKind) -> io::Result<Option<Vec<String>>> {
     loop {
         println!("\nSelect device kind(s) for this device:");
         println!("Available options:");
@@ -255,11 +251,7 @@ fn select_device_kinds(
     }
 }
 
-fn unique_output_path(
-    output_dir: &Path,
-    name: &str,
-    device_index: usize,
-) -> PathBuf {
+fn unique_output_path(output_dir: &Path, name: &str, device_index: usize) -> PathBuf {
     let safe_name: String = name
         .chars()
         .map(|character| {
