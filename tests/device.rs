@@ -1,87 +1,9 @@
-use evdev::{
-    AbsoluteAxisCode, AttributeSet, BusType, InputId, KeyCode, PropType, RelativeAxisCode,
-};
+mod common;
+use common::mock::Mock;
 
-use evdev_classifier::{DeviceInfo, DeviceKind, classify_all_devices, classify_device, first};
+use evdev::{AbsoluteAxisCode, KeyCode, PropType, RelativeAxisCode};
 
-// ----- mock device -----------------------------------------------------------
-
-struct Mock {
-    keys: Option<AttributeSet<KeyCode>>,
-    rel: Option<AttributeSet<RelativeAxisCode>>,
-    abs: Option<AttributeSet<AbsoluteAxisCode>>,
-    props: AttributeSet<PropType>,
-    input_id: InputId,
-}
-
-impl Mock {
-    fn new() -> Self {
-        Self {
-            keys: None,
-            rel: None,
-            abs: None,
-            props: AttributeSet::new(),
-            input_id: InputId::new(BusType::BUS_USB, 0, 0, 0), // BUS USB is just an example, since there's no default value for testing.
-        }
-    }
-
-    fn keys(mut self, keys: &[KeyCode]) -> Self {
-        let set = self.keys.get_or_insert_with(AttributeSet::new);
-        for &key in keys {
-            set.insert(key);
-        }
-        self
-    }
-
-    fn rel(mut self, axes: &[RelativeAxisCode]) -> Self {
-        let set = self.rel.get_or_insert_with(AttributeSet::new);
-        for &axis in axes {
-            set.insert(axis);
-        }
-        self
-    }
-
-    fn abs(mut self, axes: &[AbsoluteAxisCode]) -> Self {
-        let set = self.abs.get_or_insert_with(AttributeSet::new);
-        for &axis in axes {
-            set.insert(axis);
-        }
-        self
-    }
-
-    fn props(mut self, properties: &[PropType]) -> Self {
-        for &property in properties {
-            self.props.insert(property);
-        }
-        self
-    }
-}
-
-impl DeviceInfo for Mock {
-    fn name(&self) -> Option<&str> {
-        Some("mock")
-    }
-
-    fn supported_keys(&self) -> Option<&evdev::AttributeSetRef<KeyCode>> {
-        self.keys.as_deref()
-    }
-
-    fn supported_relative_axes(&self) -> Option<&evdev::AttributeSetRef<RelativeAxisCode>> {
-        self.rel.as_deref()
-    }
-
-    fn supported_absolute_axes(&self) -> Option<&evdev::AttributeSetRef<AbsoluteAxisCode>> {
-        self.abs.as_deref()
-    }
-
-    fn properties(&self) -> &evdev::AttributeSetRef<PropType> {
-        &self.props
-    }
-
-    fn input_id(&self) -> InputId {
-        self.input_id.clone()
-    }
-}
+use evdev_classifier::{DeviceKind, classify_all_devices, classify_device, first};
 
 fn letters() -> Vec<KeyCode> {
     vec![
