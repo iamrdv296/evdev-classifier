@@ -11,7 +11,9 @@ All notable changes to this project are documented here.
 - Added `device_info` example to showcase the lib's features.
 
 ### Changed
-- Added `serde` and `serde_json` as runtime dependencies.
+- Kept `serde_json` as a development dependency because it is used by tests and examples, not by the library's runtime implementation.
+- Fixture validation accepts additional classifications beyond the expected minimum set and reports unknown kind names without panicking.
+- Hardware snapshots are optional, so a clean checkout can run the test suite without access to input devices.
 
 ## [0.2.0]
 
