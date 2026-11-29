@@ -1,5 +1,5 @@
 use evdev::{
-    AbsoluteAxisCode as Abs, AttributeSet, BusType, InputId, KeyCode as Key, PropType, RelativeAxisCode as Rel,
+    AbsoluteAxisCode, AttributeSet, BusType, InputId, KeyCode, PropType, RelativeAxisCode,
 };
 
 use evdev_classifier::{DeviceInfo, DeviceKind, classify_all_devices, classify_device, first};
@@ -7,9 +7,9 @@ use evdev_classifier::{DeviceInfo, DeviceKind, classify_all_devices, classify_de
 // ----- mock device -----------------------------------------------------------
 
 struct Mock {
-    keys: Option<AttributeSet<Key>>,
-    rel: Option<AttributeSet<Rel>>,
-    abs: Option<AttributeSet<Abs>>,
+    keys: Option<AttributeSet<KeyCode>>,
+    rel: Option<AttributeSet<RelativeAxisCode>>,
+    abs: Option<AttributeSet<AbsoluteAxisCode>>,
     props: AttributeSet<PropType>,
     input_id: InputId,
 }
@@ -21,11 +21,11 @@ impl Mock {
             rel: None,
             abs: None,
             props: AttributeSet::new(),
-            input_id: InputId::new(BusType::BUS_USB, 0, 0, 0) // BUS USB is just an example, since there's no default value for testing.
+            input_id: InputId::new(BusType::BUS_USB, 0, 0, 0), // BUS USB is just an example, since there's no default value for testing.
         }
     }
 
-    fn keys(mut self, keys: &[Key]) -> Self {
+    fn keys(mut self, keys: &[KeyCode]) -> Self {
         let set = self.keys.get_or_insert_with(AttributeSet::new);
         for &key in keys {
             set.insert(key);
@@ -33,7 +33,7 @@ impl Mock {
         self
     }
 
-    fn rel(mut self, axes: &[Rel]) -> Self {
+    fn rel(mut self, axes: &[RelativeAxisCode]) -> Self {
         let set = self.rel.get_or_insert_with(AttributeSet::new);
         for &axis in axes {
             set.insert(axis);
@@ -41,7 +41,7 @@ impl Mock {
         self
     }
 
-    fn abs(mut self, axes: &[Abs]) -> Self {
+    fn abs(mut self, axes: &[AbsoluteAxisCode]) -> Self {
         let set = self.abs.get_or_insert_with(AttributeSet::new);
         for &axis in axes {
             set.insert(axis);
@@ -62,15 +62,15 @@ impl DeviceInfo for Mock {
         Some("mock")
     }
 
-    fn supported_keys(&self) -> Option<&evdev::AttributeSetRef<Key>> {
+    fn supported_keys(&self) -> Option<&evdev::AttributeSetRef<KeyCode>> {
         self.keys.as_deref()
     }
 
-    fn supported_relative_axes(&self) -> Option<&evdev::AttributeSetRef<Rel>> {
+    fn supported_relative_axes(&self) -> Option<&evdev::AttributeSetRef<RelativeAxisCode>> {
         self.rel.as_deref()
     }
 
-    fn supported_absolute_axes(&self) -> Option<&evdev::AttributeSetRef<Abs>> {
+    fn supported_absolute_axes(&self) -> Option<&evdev::AttributeSetRef<AbsoluteAxisCode>> {
         self.abs.as_deref()
     }
 
@@ -83,41 +83,41 @@ impl DeviceInfo for Mock {
     }
 }
 
-fn letters() -> Vec<Key> {
+fn letters() -> Vec<KeyCode> {
     vec![
-        Key::KEY_A,
-        Key::KEY_B,
-        Key::KEY_C,
-        Key::KEY_D,
-        Key::KEY_E,
-        Key::KEY_F,
-        Key::KEY_G,
-        Key::KEY_H,
-        Key::KEY_I,
-        Key::KEY_J,
-        Key::KEY_K,
-        Key::KEY_L,
-        Key::KEY_M,
-        Key::KEY_N,
-        Key::KEY_O,
-        Key::KEY_P,
-        Key::KEY_Q,
-        Key::KEY_R,
-        Key::KEY_S,
-        Key::KEY_T,
-        Key::KEY_U,
-        Key::KEY_V,
-        Key::KEY_W,
-        Key::KEY_X,
-        Key::KEY_Y,
-        Key::KEY_Z,
+        KeyCode::KEY_A,
+        KeyCode::KEY_B,
+        KeyCode::KEY_C,
+        KeyCode::KEY_D,
+        KeyCode::KEY_E,
+        KeyCode::KEY_F,
+        KeyCode::KEY_G,
+        KeyCode::KEY_H,
+        KeyCode::KEY_I,
+        KeyCode::KEY_J,
+        KeyCode::KEY_K,
+        KeyCode::KEY_L,
+        KeyCode::KEY_M,
+        KeyCode::KEY_N,
+        KeyCode::KEY_O,
+        KeyCode::KEY_P,
+        KeyCode::KEY_Q,
+        KeyCode::KEY_R,
+        KeyCode::KEY_S,
+        KeyCode::KEY_T,
+        KeyCode::KEY_U,
+        KeyCode::KEY_V,
+        KeyCode::KEY_W,
+        KeyCode::KEY_X,
+        KeyCode::KEY_Y,
+        KeyCode::KEY_Z,
     ]
 }
 
 fn keyboard() -> Mock {
     Mock::new()
         .keys(&letters())
-        .keys(&[Key::KEY_ENTER, Key::KEY_SPACE])
+        .keys(&[KeyCode::KEY_ENTER, KeyCode::KEY_SPACE])
 }
 
 // ----- key classifications ---------------------------------------------------
@@ -133,7 +133,7 @@ fn keyboard_missing_a_letter_is_not_keyboard() {
     keys.pop();
     let device = Mock::new()
         .keys(&keys)
-        .keys(&[Key::KEY_ENTER, Key::KEY_SPACE]);
+        .keys(&[KeyCode::KEY_ENTER, KeyCode::KEY_SPACE]);
 
     assert!(!classify_device(&device).contains(DeviceKind::KEYBOARD));
 }
@@ -141,10 +141,10 @@ fn keyboard_missing_a_letter_is_not_keyboard() {
 #[test]
 fn multimedia_keyboard_keeps_all_matching_flags() {
     let device = keyboard().keys(&[
-        Key::KEY_POWER,
-        Key::KEY_SLEEP,
-        Key::KEY_VOLUMEUP,
-        Key::KEY_PLAYPAUSE,
+        KeyCode::KEY_POWER,
+        KeyCode::KEY_SLEEP,
+        KeyCode::KEY_VOLUMEUP,
+        KeyCode::KEY_PLAYPAUSE,
     ]);
 
     assert_eq!(
@@ -159,7 +159,7 @@ fn multimedia_keyboard_keeps_all_matching_flags() {
 #[test]
 fn power_button_sets_power_button_flag() {
     assert_eq!(
-        classify_device(&Mock::new().keys(&[Key::KEY_POWER])),
+        classify_device(&Mock::new().keys(&[KeyCode::KEY_POWER])),
         DeviceKind::POWER_BUTTON
     );
 }
@@ -167,20 +167,24 @@ fn power_button_sets_power_button_flag() {
 #[test]
 fn sleep_button_sets_sleep_button_flag() {
     assert_eq!(
-        classify_device(&Mock::new().keys(&[Key::KEY_SLEEP])),
+        classify_device(&Mock::new().keys(&[KeyCode::KEY_SLEEP])),
         DeviceKind::SLEEP_BUTTON
     );
 }
 
 #[test]
 fn media_keys_with_volume_and_transport() {
-    let device = Mock::new().keys(&[Key::KEY_VOLUMEUP, Key::KEY_VOLUMEDOWN, Key::KEY_PLAYPAUSE]);
+    let device = Mock::new().keys(&[
+        KeyCode::KEY_VOLUMEUP,
+        KeyCode::KEY_VOLUMEDOWN,
+        KeyCode::KEY_PLAYPAUSE,
+    ]);
     assert_eq!(classify_device(&device), DeviceKind::MEDIA_KEYS);
 }
 
 #[test]
 fn media_keys_volume_only() {
-    let device = Mock::new().keys(&[Key::KEY_VOLUMEUP, Key::KEY_VOLUMEDOWN]);
+    let device = Mock::new().keys(&[KeyCode::KEY_VOLUMEUP, KeyCode::KEY_VOLUMEDOWN]);
     assert_eq!(classify_device(&device), DeviceKind::MEDIA_KEYS);
 }
 
@@ -189,8 +193,16 @@ fn media_keys_volume_only() {
 #[test]
 fn external_pen_tablet() {
     let device = Mock::new()
-        .abs(&[Abs::ABS_X, Abs::ABS_Y, Abs::ABS_PRESSURE])
-        .keys(&[Key::BTN_TOOL_PEN, Key::BTN_STYLUS, Key::BTN_TOUCH]);
+        .abs(&[
+            AbsoluteAxisCode::ABS_X,
+            AbsoluteAxisCode::ABS_Y,
+            AbsoluteAxisCode::ABS_PRESSURE,
+        ])
+        .keys(&[
+            KeyCode::BTN_TOOL_PEN,
+            KeyCode::BTN_STYLUS,
+            KeyCode::BTN_TOUCH,
+        ]);
 
     assert_eq!(classify_device(&device), DeviceKind::PEN_TABLET);
 }
@@ -198,8 +210,16 @@ fn external_pen_tablet() {
 #[test]
 fn pen_on_direct_screen_is_pen_tablet_not_touchscreen() {
     let device = Mock::new()
-        .abs(&[Abs::ABS_X, Abs::ABS_Y, Abs::ABS_PRESSURE])
-        .keys(&[Key::BTN_TOOL_PEN, Key::BTN_STYLUS, Key::BTN_TOUCH])
+        .abs(&[
+            AbsoluteAxisCode::ABS_X,
+            AbsoluteAxisCode::ABS_Y,
+            AbsoluteAxisCode::ABS_PRESSURE,
+        ])
+        .keys(&[
+            KeyCode::BTN_TOOL_PEN,
+            KeyCode::BTN_STYLUS,
+            KeyCode::BTN_TOUCH,
+        ])
         .props(&[PropType::DIRECT]);
 
     assert_eq!(classify_device(&device), DeviceKind::PEN_TABLET);
@@ -209,11 +229,11 @@ fn pen_on_direct_screen_is_pen_tablet_not_touchscreen() {
 fn multitouch_touchscreen() {
     let device = Mock::new()
         .abs(&[
-            Abs::ABS_MT_POSITION_X,
-            Abs::ABS_MT_POSITION_Y,
-            Abs::ABS_MT_SLOT,
+            AbsoluteAxisCode::ABS_MT_POSITION_X,
+            AbsoluteAxisCode::ABS_MT_POSITION_Y,
+            AbsoluteAxisCode::ABS_MT_SLOT,
         ])
-        .keys(&[Key::BTN_TOUCH])
+        .keys(&[KeyCode::BTN_TOUCH])
         .props(&[PropType::DIRECT]);
 
     assert_eq!(classify_device(&device), DeviceKind::TOUCH_SCREEN);
@@ -222,8 +242,8 @@ fn multitouch_touchscreen() {
 #[test]
 fn single_touch_touchscreen() {
     let device = Mock::new()
-        .abs(&[Abs::ABS_X, Abs::ABS_Y])
-        .keys(&[Key::BTN_TOUCH])
+        .abs(&[AbsoluteAxisCode::ABS_X, AbsoluteAxisCode::ABS_Y])
+        .keys(&[KeyCode::BTN_TOUCH])
         .props(&[PropType::DIRECT]);
 
     assert_eq!(classify_device(&device), DeviceKind::TOUCH_SCREEN);
@@ -233,16 +253,16 @@ fn single_touch_touchscreen() {
 fn touchpad_sets_touchpad_flag() {
     let device = Mock::new()
         .abs(&[
-            Abs::ABS_X,
-            Abs::ABS_Y,
-            Abs::ABS_MT_POSITION_X,
-            Abs::ABS_MT_POSITION_Y,
+            AbsoluteAxisCode::ABS_X,
+            AbsoluteAxisCode::ABS_Y,
+            AbsoluteAxisCode::ABS_MT_POSITION_X,
+            AbsoluteAxisCode::ABS_MT_POSITION_Y,
         ])
         .keys(&[
-            Key::BTN_LEFT,
-            Key::BTN_TOUCH,
-            Key::BTN_TOOL_FINGER,
-            Key::BTN_TOOL_DOUBLETAP,
+            KeyCode::BTN_LEFT,
+            KeyCode::BTN_TOUCH,
+            KeyCode::BTN_TOOL_FINGER,
+            KeyCode::BTN_TOOL_DOUBLETAP,
         ])
         .props(&[PropType::POINTER]);
 
@@ -254,8 +274,12 @@ fn touchpad_sets_touchpad_flag() {
 #[test]
 fn relative_mouse() {
     let device = Mock::new()
-        .rel(&[Rel::REL_X, Rel::REL_Y, Rel::REL_WHEEL])
-        .keys(&[Key::BTN_LEFT, Key::BTN_RIGHT]);
+        .rel(&[
+            RelativeAxisCode::REL_X,
+            RelativeAxisCode::REL_Y,
+            RelativeAxisCode::REL_WHEEL,
+        ])
+        .keys(&[KeyCode::BTN_LEFT, KeyCode::BTN_RIGHT]);
 
     assert_eq!(classify_device(&device), DeviceKind::MOUSE);
 }
@@ -263,22 +287,22 @@ fn relative_mouse() {
 #[test]
 fn absolute_mouse_requires_a_wheel() {
     let without_wheel = Mock::new()
-        .abs(&[Abs::ABS_X, Abs::ABS_Y])
-        .keys(&[Key::BTN_LEFT]);
+        .abs(&[AbsoluteAxisCode::ABS_X, AbsoluteAxisCode::ABS_Y])
+        .keys(&[KeyCode::BTN_LEFT]);
     assert!(!classify_device(&without_wheel).contains(DeviceKind::MOUSE));
 
     let with_wheel = Mock::new()
-        .abs(&[Abs::ABS_X, Abs::ABS_Y])
-        .rel(&[Rel::REL_WHEEL])
-        .keys(&[Key::BTN_LEFT]);
+        .abs(&[AbsoluteAxisCode::ABS_X, AbsoluteAxisCode::ABS_Y])
+        .rel(&[RelativeAxisCode::REL_WHEEL])
+        .keys(&[KeyCode::BTN_LEFT]);
     assert_eq!(classify_device(&with_wheel), DeviceKind::MOUSE);
 }
 
 #[test]
 fn pointing_stick_is_not_a_mouse() {
     let device = Mock::new()
-        .rel(&[Rel::REL_X, Rel::REL_Y])
-        .keys(&[Key::BTN_LEFT])
+        .rel(&[RelativeAxisCode::REL_X, RelativeAxisCode::REL_Y])
+        .keys(&[KeyCode::BTN_LEFT])
         .props(&[PropType::POINTING_STICK]);
 
     assert_eq!(classify_device(&device), DeviceKind::POINTING_STICK);
@@ -289,8 +313,13 @@ fn pointing_stick_is_not_a_mouse() {
 #[test]
 fn gamepad_with_stick() {
     let device = Mock::new()
-        .keys(&[Key::BTN_SOUTH, Key::BTN_EAST, Key::BTN_NORTH, Key::BTN_WEST])
-        .abs(&[Abs::ABS_X, Abs::ABS_Y]);
+        .keys(&[
+            KeyCode::BTN_SOUTH,
+            KeyCode::BTN_EAST,
+            KeyCode::BTN_NORTH,
+            KeyCode::BTN_WEST,
+        ])
+        .abs(&[AbsoluteAxisCode::ABS_X, AbsoluteAxisCode::ABS_Y]);
 
     assert_eq!(classify_device(&device), DeviceKind::GAMEPAD);
 }
@@ -298,11 +327,11 @@ fn gamepad_with_stick() {
 #[test]
 fn gamepad_with_dpad_only() {
     let device = Mock::new().keys(&[
-        Key::BTN_SOUTH,
-        Key::BTN_DPAD_UP,
-        Key::BTN_DPAD_DOWN,
-        Key::BTN_DPAD_LEFT,
-        Key::BTN_DPAD_RIGHT,
+        KeyCode::BTN_SOUTH,
+        KeyCode::BTN_DPAD_UP,
+        KeyCode::BTN_DPAD_DOWN,
+        KeyCode::BTN_DPAD_LEFT,
+        KeyCode::BTN_DPAD_RIGHT,
     ]);
 
     assert_eq!(classify_device(&device), DeviceKind::GAMEPAD);
@@ -310,10 +339,11 @@ fn gamepad_with_dpad_only() {
 
 #[test]
 fn joystick() {
-    let device =
-        Mock::new()
-            .keys(&[Key::BTN_TRIGGER])
-            .abs(&[Abs::ABS_X, Abs::ABS_Y, Abs::ABS_THROTTLE]);
+    let device = Mock::new().keys(&[KeyCode::BTN_TRIGGER]).abs(&[
+        AbsoluteAxisCode::ABS_X,
+        AbsoluteAxisCode::ABS_Y,
+        AbsoluteAxisCode::ABS_THROTTLE,
+    ]);
 
     assert_eq!(classify_device(&device), DeviceKind::JOYSTICK);
 }
@@ -321,12 +351,12 @@ fn joystick() {
 #[test]
 fn gamepad_and_joystick_flags_can_overlap() {
     let device = Mock::new().keys(&[
-        Key::BTN_SOUTH,
-        Key::BTN_TRIGGER,
-        Key::BTN_DPAD_UP,
-        Key::BTN_DPAD_DOWN,
-        Key::BTN_DPAD_LEFT,
-        Key::BTN_DPAD_RIGHT,
+        KeyCode::BTN_SOUTH,
+        KeyCode::BTN_TRIGGER,
+        KeyCode::BTN_DPAD_UP,
+        KeyCode::BTN_DPAD_DOWN,
+        KeyCode::BTN_DPAD_LEFT,
+        KeyCode::BTN_DPAD_RIGHT,
     ]);
 
     assert_eq!(
@@ -337,7 +367,7 @@ fn gamepad_and_joystick_flags_can_overlap() {
 
 #[test]
 fn gamepad_buttons_without_directional_input_is_not_gamepad() {
-    let device = Mock::new().keys(&[Key::BTN_SOUTH, Key::BTN_EAST]);
+    let device = Mock::new().keys(&[KeyCode::BTN_SOUTH, KeyCode::BTN_EAST]);
     assert!(!classify_device(&device).contains(DeviceKind::GAMEPAD));
 }
 
@@ -346,7 +376,11 @@ fn gamepad_buttons_without_directional_input_is_not_gamepad() {
 #[test]
 fn accelerometer() {
     let device = Mock::new()
-        .abs(&[Abs::ABS_X, Abs::ABS_Y, Abs::ABS_Z])
+        .abs(&[
+            AbsoluteAxisCode::ABS_X,
+            AbsoluteAxisCode::ABS_Y,
+            AbsoluteAxisCode::ABS_Z,
+        ])
         .props(&[PropType::ACCELEROMETER]);
 
     assert_eq!(classify_device(&device), DeviceKind::ACCELEROMETER);
@@ -363,8 +397,8 @@ fn empty_device_matches_nothing() {
 fn classify_all_devices_preserves_order_and_flags() {
     let keyboard = keyboard();
     let mouse = Mock::new()
-        .rel(&[Rel::REL_X, Rel::REL_Y])
-        .keys(&[Key::BTN_LEFT]);
+        .rel(&[RelativeAxisCode::REL_X, RelativeAxisCode::REL_Y])
+        .keys(&[KeyCode::BTN_LEFT]);
     let unknown = Mock::new();
 
     let results = classify_all_devices(vec![&keyboard, &mouse, &unknown]);
