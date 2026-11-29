@@ -1,12 +1,14 @@
 use crate::DeviceKind;
 use serde::{Deserialize, Serialize};
 
+/// A serialized snapshot of an input device and its expected classifications.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Fixture {
     pub info: FixtureInfo,
     pub expected_kind: Vec<String>,
 }
 
+/// The capabilities needed to reconstruct a device for classification tests.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct FixtureInfo {
     pub name: String,
@@ -17,6 +19,7 @@ pub struct FixtureInfo {
     pub properties: Vec<u16>,
 }
 
+/// The raw Linux input ID fields for a device.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct FixtureInputId {
     pub bus_type: u16,
@@ -25,8 +28,12 @@ pub struct FixtureInputId {
     pub version: u16,
 }
 
-pub fn parse_device_kind(name: &str) -> DeviceKind {
-    match name {
+/// Parses a serialized device-kind name.
+///
+/// Returns None for names that are not recognized by this crate. This
+/// allows callers to report invalid fixture data without panicking.
+pub fn parse_device_kind(name: &str) -> Option<DeviceKind> {
+    Some(match name {
         "KEYBOARD" => DeviceKind::KEYBOARD,
         "POWER_BUTTON" => DeviceKind::POWER_BUTTON,
         "SLEEP_BUTTON" => DeviceKind::SLEEP_BUTTON,
@@ -39,10 +46,11 @@ pub fn parse_device_kind(name: &str) -> DeviceKind {
         "GAMEPAD" => DeviceKind::GAMEPAD,
         "JOYSTICK" => DeviceKind::JOYSTICK,
         "ACCELEROMETER" => DeviceKind::ACCELEROMETER,
-        _ => panic!("Unknown device kind: {name}"),
-    }
+        _ => return None,
+    })
 }
 
+/// Converts a single known device-kind flag to its serialized name.
 pub fn kind_to_str(kind: DeviceKind) -> &'static str {
     match kind {
         DeviceKind::KEYBOARD => "KEYBOARD",
@@ -58,5 +66,24 @@ pub fn kind_to_str(kind: DeviceKind) -> &'static str {
         DeviceKind::JOYSTICK => "JOYSTICK",
         DeviceKind::ACCELEROMETER => "ACCELEROMETER",
         _ => "UNKNOWN",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_known_device_kinds() {
+        assert_eq!(parse_device_kind("KEYBOARD"), Some(DeviceKind::KEYBOARD));
+        assert_eq!(
+            parse_device_kind("POWER_BUTTON"),
+            Some(DeviceKind::POWER_BUTTON)
+        );
+    }
+
+    #[test]
+    fn rejects_unknown_device_kinds() {
+        assert_eq!(parse_device_kind("NOT_A_DEVICE_KIND"), None);
     }
 }
