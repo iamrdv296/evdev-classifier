@@ -22,17 +22,19 @@ impl Mock {
         }
     }
 
-    pub fn from(keys: Option<AttributeSet<KeyCode>>,
-    rel: Option<AttributeSet<RelativeAxisCode>>,
-    abs: Option<AttributeSet<AbsoluteAxisCode>>,
-    props: AttributeSet<PropType>,
-    input_id: InputId) -> Self {
+    pub fn from(
+        keys: Option<AttributeSet<KeyCode>>,
+        rel: Option<AttributeSet<RelativeAxisCode>>,
+        abs: Option<AttributeSet<AbsoluteAxisCode>>,
+        props: AttributeSet<PropType>,
+        input_id: InputId,
+    ) -> Self {
         Self {
-            keys, 
+            keys,
             rel,
-            abs, 
+            abs,
             props,
-            input_id
+            input_id,
         }
     }
 

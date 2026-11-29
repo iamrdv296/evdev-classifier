@@ -82,18 +82,12 @@ fn parse_device_kind(name: &str) -> DeviceKind {
 fn fixtures_return_expected_value() {
     let fixtures_dir = Path::new("tests/fixtures");
 
-    assert!(
-        fixtures_dir.exists(),
-        "Missing tests/fixtures directory"
-    );
+    assert!(fixtures_dir.exists(), "Missing tests/fixtures directory");
 
     let mut entries: Vec<_> = fs::read_dir(fixtures_dir)
         .unwrap_or_else(|e| panic!("Failed to read fixtures directory: {}", e))
         .map(|entry| entry.unwrap().path())
-        .filter(|path| {
-            path.is_file()
-                && path.extension().and_then(|s| s.to_str()) == Some("json")
-        })
+        .filter(|path| path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("json"))
         .collect();
 
     entries.sort();
@@ -134,12 +128,8 @@ fn verify_fixture_classification(fixture: &Fixture, path: &Path) {
     }
 
     assert_eq!(
-        actual_kind,
-        expected_kind,
+        actual_kind, expected_kind,
         "Fixture {:?} ({}) failed classification. Expected {:?}, got {:?}",
-        path,
-        name,
-        fixture.expected_kind,
-        actual_kind
+        path, name, fixture.expected_kind, actual_kind
     );
 }

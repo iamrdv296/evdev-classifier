@@ -1,4 +1,6 @@
-use evdev::{AbsoluteAxisCode, AttributeSetRef, Device, InputId, KeyCode, PropType, RelativeAxisCode};
+use evdev::{
+    AbsoluteAxisCode, AttributeSetRef, Device, InputId, KeyCode, PropType, RelativeAxisCode,
+};
 
 /// Absolute axes associated with multi-touch (MT) protocol devices.
 ///
@@ -94,7 +96,7 @@ pub trait DeviceInfo {
     /// Returns the device's input identification information, including its
     /// bus type, vendor ID, product ID, and version.
     fn input_id(&self) -> InputId;
-    
+
     /// Returns `true` if the device supports the given key or button.
     ///
     /// Returns `false` if the device reports no keys at all.
@@ -220,7 +222,7 @@ impl DeviceInfo for Device {
     }
 
     fn input_id(&self) -> InputId {
-        Device::input_id(&self)
+        Device::input_id(self)
     }
 }
 
