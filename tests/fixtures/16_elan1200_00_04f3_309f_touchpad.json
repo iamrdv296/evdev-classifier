@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "ELAN1200:00 04F3:309F Touchpad",
+    "input_id": {
+      "bus_type": 24,
+      "vendor": 1267,
+      "product": 12447,
+      "version": 256
+    },
+    "keys": [
+      272,
+      325,
+      328,
+      330,
+      333,
+      334,
+      335
+    ],
+    "relative_axes": [],
+    "absolute_axes": [
+      0,
+      1,
+      47,
+      53,
+      54,
+      55,
+      57
+    ],
+    "properties": [
+      0,
+      2
+    ]
+  },
+  "expected_kind": [
+    "TOUCH_PAD"
+  ]
+}

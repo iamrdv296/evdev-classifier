@@ -1,0 +1,28 @@
+{
+  "info": {
+    "name": "ELAN1200:00 04F3:309F Mouse",
+    "input_id": {
+      "bus_type": 24,
+      "vendor": 1267,
+      "product": 12447,
+      "version": 256
+    },
+    "keys": [
+      272,
+      273
+    ],
+    "relative_axes": [
+      0,
+      1,
+      6,
+      8,
+      11,
+      12
+    ],
+    "absolute_axes": [],
+    "properties": []
+  },
+  "expected_kind": [
+    "MOUSE"
+  ]
+}

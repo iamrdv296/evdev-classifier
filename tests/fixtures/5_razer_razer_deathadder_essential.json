@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "Razer Razer DeathAdder Essential",
+    "input_id": {
+      "bus_type": 3,
+      "vendor": 5426,
+      "product": 152,
+      "version": 273
+    },
+    "keys": [
+      272,
+      273,
+      274,
+      275,
+      276
+    ],
+    "relative_axes": [
+      0,
+      1,
+      8,
+      11
+    ],
+    "absolute_axes": [],
+    "properties": []
+  },
+  "expected_kind": [
+    "MOUSE"
+  ]
+}
