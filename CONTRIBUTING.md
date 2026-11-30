@@ -27,3 +27,5 @@ Thanks for your interest in contributing!
 Before opening an issue, check whether it already exists.
 
 For significant changes, discuss your proposal in an issue first.
+
+You can also, using `jsonsify` example, create an issue with your real hardware fixtures.
