@@ -99,3 +99,31 @@ fn fixture_expected_kinds_can_be_a_subset_of_actual_kinds() {
 
     verify_fixture_classification(&fixture, Path::new("<synthetic>"));
 }
+
+#[test]
+fn deserialization_works() {
+    let fixture = Fixture {
+        info: FixtureInfo {
+            name: "Test Fixture".to_string(),
+            input_id: FixtureInputId {
+                bus_type: 0,
+                vendor: 0,
+                product: 0,
+                version: 0,
+            },
+            keys: vec![],
+            relative_axes: vec![],
+            absolute_axes: vec![],
+            properties: vec![],
+        },
+        expected_kind: vec![
+            "EXPECTED_1".to_string(),
+            "EXPECTED_2".to_string(),
+        ],
+    };
+
+    let json = serde_json::to_string_pretty(&fixture).unwrap();
+    let deserialized: Fixture = serde_json::from_str(&json).unwrap();
+
+    assert_eq!(deserialized, fixture);
+}
