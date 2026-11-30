@@ -116,10 +116,7 @@ fn deserialization_works() {
             absolute_axes: vec![],
             properties: vec![],
         },
-        expected_kind: vec![
-            "EXPECTED_1".to_string(),
-            "EXPECTED_2".to_string(),
-        ],
+        expected_kind: vec!["EXPECTED_1".to_string(), "EXPECTED_2".to_string()],
     };
 
     let json = serde_json::to_string_pretty(&fixture).unwrap();
