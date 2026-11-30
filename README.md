@@ -18,7 +18,7 @@ The kernel's evdev interface reports raw capabilities (supported keys, axes, and
 
 ```toml
 [dependencies]
-evdev-classifier = "0.2"
+evdev-classifier = "0.3"
 ```
 
 Requires Rust 1.85 or newer.
@@ -138,6 +138,36 @@ sudo usermod -aG input "$USER"
 
 Log out and back in after changing group membership.
 
+## Examples
+
+### Inspecting a Device (`device_info`)
+
+You can run the `device_info` example to inspect any input device path, showing its classification, supported keys, axes, and properties in detail:
+
+```sh
+cargo run --example device_info -- /dev/input/event0
+```
+
+### Generating Test Fixtures (`jsonsify`)
+
+Collect JSON snapshots from the input devices available on your machine:
+
+```sh
+cargo run --example jsonsify
+```
+
+By default, snapshots are written to `tests/fixtures`, the directory read by the fixture regression test. Choose another directory with:
+
+```sh
+cargo run --example jsonsify -- --output-dir ./device-snapshots
+```
+
+For each discovered device, the program displays its name, physical path, and automatic classification, then lets you confirm or change the expected kinds. Press Enter to accept the automatic result, enter one or more numbers to select kinds manually, or enter `0` to skip the device.
+
+Automatic classification is a suggestion, not independent ground truth. Review the selected kinds before committing a snapshot. Fixtures should represent devices and expected classifications that have been manually checked.
+
+The fixture test treats expected kinds as a minimum set: every expected kind must still be detected, while additional classifications are allowed. Unknown kind names and empty expected-kind lists are reported as invalid fixture data. Real-device snapshots are optional, so CI does not require contributors to own particular hardware.
+
 ## Classification heuristics
 
 The classifications are capability-based heuristics, not guarantees. In broad terms:
@@ -163,13 +193,13 @@ If a device is misclassified, please open an issue with relevant output from `ev
 
 ## Testing without hardware
 
-Classification works with any type implementing `DeviceInfo`, so tests do not need access to real input devices. The crate's test suite uses mock capability sets to cover individual flags, overlapping flags, and priority selection.
+Classification works with any type implementing `DeviceInfo`, so tests do not need access to real input devices. The test suite uses mock capability sets to cover individual classifications, overlapping flags, priority selection, and JSON fixture reconstruction. Hardware snapshots are optional; CI remains runnable on machines without input devices.
 
 ## Development
 
 ```sh
 cargo fmt --check
-cargo clippy --all-targets
+cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 

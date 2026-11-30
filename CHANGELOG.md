@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.0]
+
+### Added
+- Added `serde` serialization and deserialization support for fixtures (`Fixture`, `FixtureInfo`, `FixtureInputId`).
+- Added JSON-based device fixture testing framework (`tests/fixtures.rs`) to validate device classifications against recorded hardware capability snapshots.
+- Added `jsonsify` example utility to export system input devices and their capabilities to JSON fixtures.
+- Added `device_info` example to showcase the lib's features.
+
+### Changed
+- Kept `serde_json` as a development dependency because it is used by tests and examples, not by the library's runtime implementation.
+- Fixture validation accepts additional classifications beyond the expected minimum set and reports unknown kind names without panicking.
+- Hardware snapshots are optional, so a clean checkout can run the test suite without access to input devices.
+
 ## [0.2.0]
 
 ### Added
