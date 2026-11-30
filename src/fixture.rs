@@ -2,14 +2,14 @@ use crate::DeviceKind;
 use serde::{Deserialize, Serialize};
 
 /// A serialized snapshot of an input device and its expected classifications.
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 pub struct Fixture {
     pub info: FixtureInfo,
     pub expected_kind: Vec<String>,
 }
 
 /// The capabilities needed to reconstruct a device for classification tests.
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 pub struct FixtureInfo {
     pub name: String,
     pub input_id: FixtureInputId,
@@ -20,7 +20,7 @@ pub struct FixtureInfo {
 }
 
 /// The raw Linux input ID fields for a device.
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 pub struct FixtureInputId {
     pub bus_type: u16,
     pub vendor: u16,
