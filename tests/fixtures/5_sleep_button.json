@@ -1,0 +1,20 @@
+{
+  "info": {
+    "name": "Sleep Button",
+    "input_id": {
+      "bus_type": 25,
+      "vendor": 0,
+      "product": 3,
+      "version": 0
+    },
+    "keys": [
+      142
+    ],
+    "relative_axes": [],
+    "absolute_axes": [],
+    "properties": []
+  },
+  "expected_kind": [
+    "SLEEP_BUTTON"
+  ]
+}

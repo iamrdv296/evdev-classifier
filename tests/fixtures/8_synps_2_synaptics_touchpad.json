@@ -1,0 +1,36 @@
+{
+  "info": {
+    "name": "SynPS/2 Synaptics TouchPad",
+    "input_id": {
+      "bus_type": 17,
+      "vendor": 2,
+      "product": 7,
+      "version": 4785
+    },
+    "keys": [
+      256,
+      257,
+      258,
+      259,
+      272,
+      273,
+      325,
+      330,
+      333,
+      334
+    ],
+    "relative_axes": [],
+    "absolute_axes": [
+      0,
+      1,
+      24,
+      28
+    ],
+    "properties": [
+      0
+    ]
+  },
+  "expected_kind": [
+    "TOUCH_PAD"
+  ]
+}

@@ -2,6 +2,9 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.1]
+- Added device fixtures.
+
 ## [0.3.0]
 
 ### Added
